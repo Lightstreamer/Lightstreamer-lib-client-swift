@@ -18,6 +18,26 @@ import XCTest
 @testable import LightstreamerClient
 
 final class RecoveryTests: BaseTestCase {
+    private let adapterStateDelegate = AdapterStateDelegate()
+
+    private final class AdapterStateDelegate: ClientDelegate {
+        var trace = ""
+
+        func clientDidAddDelegate(_ client: LightstreamerClient) {}
+        func clientDidRemoveDelegate(_ client: LightstreamerClient) {}
+        func client(_ client: LightstreamerClient, didChangeProperty property: String) {}
+        func client(_ client: LightstreamerClient, didChangeStatus status: LightstreamerClient.Status) {}
+        func client(_ client: LightstreamerClient, didReceiveServerError errorCode: Int, withMessage errorMessage: String) {}
+        func client(_ client: LightstreamerClient, didChangeDataAdapterState state: String, forDataAdapter dataAdapterName: String) {
+            let event = "onDataAdapterStateChange \(state) \(dataAdapterName)"
+            trace += trace.isEmpty ? event : "\n\(event)"
+        }
+        func client(_ client: LightstreamerClient, didChangeMetadataAdapterState state: String) {
+            let event = "onMetadataAdapterStateChange \(state)"
+            trace += trace.isEmpty ? event : "\n\(event)"
+        }
+    }
+
     let preamble = """
 ws.init http://server/lightstreamer
 wsok
@@ -51,7 +71,240 @@ cancel recovery.timeout
         ws.onError()
         scheduler.fireRecoveryTimeout()
     }
-    
+
+    // Keep notification payloads and ordering identical to TestRecovery.hx.
+    func testDataAdapterState() {
+        client = newClient("http://server", adapterSet: "TEST")
+        client.addDelegate(adapterStateDelegate)
+        client.connect()
+        ws.onOpen()
+        ws.onText("WSOK")
+        ws.onText("CONOK,sid,70000,5000,*")
+        ws.onText("DATA_STATE,started,COUNT")
+        ws.onText("METADATA_STATE,started")
+        ws.onText("DATA_STATE,started,COUNT")
+        ws.onText("DATA_STATE, unknown%2C+state , adapter%2C+name ")
+        ws.onError()
+        scheduler.fireRecoveryTimeout()
+
+        asyncAssert {
+            XCTAssertEqual("""
+                ws.init http://server/lightstreamer
+                wsok
+                create_session\r
+                LS_adapter_set=TEST&LS_cid=\(LS_TEST_CID)&LS_send_sync=false&LS_cause=api
+                WSOK
+                CONOK,sid,70000,5000,*
+                DATA_STATE,started,COUNT
+                METADATA_STATE,started
+                DATA_STATE,started,COUNT
+                DATA_STATE, unknown%2C+state , adapter%2C+name\u{20}
+                ws.dispose
+                http.send http://server/lightstreamer/bind_session.txt?LS_protocol=\(TLCP_VERSION)
+                LS_session=sid&LS_recovery_from=4&LS_polling=true&LS_polling_millis=0&LS_idle_millis=0&LS_cause=ws.error
+                """, self.io.trace)
+            XCTAssertEqual("""
+                onDataAdapterStateChange started COUNT
+                onMetadataAdapterStateChange started
+                onDataAdapterStateChange started COUNT
+                onDataAdapterStateChange  unknown%2C+state   adapter%2C+name\u{20}
+                """, self.adapterStateDelegate.trace)
+        }
+    }
+
+    func testDataAdapterState_Skip() {
+        client = newClient("http://server", adapterSet: "TEST")
+        client.addDelegate(adapterStateDelegate)
+        client.connect()
+        ws.onOpen()
+        ws.onText("WSOK")
+        ws.onText("CONOK,sid,70000,5000,*")
+        ws.onText("DATA_STATE,started,COUNT")
+        ws.onText("METADATA_STATE,started")
+        ws.onText("DATA_STATE,disabled,OTHER")
+        ws.onError()
+        scheduler.fireRecoveryTimeout()
+
+        http.onText("CONOK,sid,70000,5000,*")
+        http.onText("PROG,0")
+        http.onText("DATA_STATE,started,COUNT")
+        http.onText("METADATA_STATE,started")
+        http.onText("DATA_STATE,disabled,OTHER")
+        http.onText("DATA_STATE, resumed%2C+state , COUNT%2C+ ")
+        http.onText("DATA_STATE, resumed%2C+state , COUNT%2C+ ")
+        http.onText("DATA_STATE,resumed,OTHER")
+        http.onText("METADATA_STATE,resumed")
+        http.onError()
+        scheduler.fireRetryTimeout()
+
+        http.onText("CONOK,sid,70000,5000,*")
+        http.onText("PROG,3")
+        http.onText("DATA_STATE, resumed%2C+state , COUNT%2C+ ")
+        http.onText("DATA_STATE, resumed%2C+state , COUNT%2C+ ")
+        http.onText("DATA_STATE,resumed,OTHER")
+        http.onText("METADATA_STATE,resumed")
+        http.onText("DATA_STATE,terminated,COUNT")
+        http.onText("METADATA_STATE,terminated")
+        http.onError()
+        scheduler.fireRetryTimeout()
+
+        asyncAssert {
+            XCTAssertEqual("""
+                ws.init http://server/lightstreamer
+                wsok
+                create_session\r
+                LS_adapter_set=TEST&LS_cid=\(LS_TEST_CID)&LS_send_sync=false&LS_cause=api
+                WSOK
+                CONOK,sid,70000,5000,*
+                DATA_STATE,started,COUNT
+                METADATA_STATE,started
+                DATA_STATE,disabled,OTHER
+                ws.dispose
+                http.send http://server/lightstreamer/bind_session.txt?LS_protocol=\(TLCP_VERSION)
+                LS_session=sid&LS_recovery_from=3&LS_polling=true&LS_polling_millis=0&LS_idle_millis=0&LS_cause=ws.error
+                CONOK,sid,70000,5000,*
+                PROG,0
+                DATA_STATE,started,COUNT
+                METADATA_STATE,started
+                DATA_STATE,disabled,OTHER
+                DATA_STATE, resumed%2C+state , COUNT%2C+\u{20}
+                DATA_STATE, resumed%2C+state , COUNT%2C+\u{20}
+                DATA_STATE,resumed,OTHER
+                METADATA_STATE,resumed
+                http.dispose
+                http.send http://server/lightstreamer/bind_session.txt?LS_protocol=\(TLCP_VERSION)
+                LS_session=sid&LS_recovery_from=7&LS_polling=true&LS_polling_millis=0&LS_idle_millis=0&LS_cause=recovery.error
+                CONOK,sid,70000,5000,*
+                PROG,3
+                DATA_STATE, resumed%2C+state , COUNT%2C+\u{20}
+                DATA_STATE, resumed%2C+state , COUNT%2C+\u{20}
+                DATA_STATE,resumed,OTHER
+                METADATA_STATE,resumed
+                DATA_STATE,terminated,COUNT
+                METADATA_STATE,terminated
+                http.dispose
+                http.send http://server/lightstreamer/bind_session.txt?LS_protocol=\(TLCP_VERSION)
+                LS_session=sid&LS_recovery_from=9&LS_polling=true&LS_polling_millis=0&LS_idle_millis=0&LS_cause=recovery.error
+                """, self.io.trace)
+            XCTAssertEqual("""
+                onDataAdapterStateChange started COUNT
+                onMetadataAdapterStateChange started
+                onDataAdapterStateChange disabled OTHER
+                onDataAdapterStateChange  resumed%2C+state   COUNT%2C+\u{20}
+                onDataAdapterStateChange  resumed%2C+state   COUNT%2C+\u{20}
+                onDataAdapterStateChange resumed OTHER
+                onMetadataAdapterStateChange resumed
+                onDataAdapterStateChange terminated COUNT
+                onMetadataAdapterStateChange terminated
+                """, self.adapterStateDelegate.trace)
+        }
+    }
+
+    func testMetadataAdapterState() {
+        client = newClient("http://server", adapterSet: "TEST")
+        client.addDelegate(adapterStateDelegate)
+        client.connect()
+        ws.onOpen()
+        ws.onText("WSOK")
+        ws.onText("CONOK,sid,70000,5000,*")
+        ws.onText("METADATA_STATE,started")
+        ws.onText("METADATA_STATE,started")
+        ws.onText("METADATA_STATE, unknown%2C+state ")
+        ws.onError()
+        scheduler.fireRecoveryTimeout()
+
+        asyncAssert {
+            XCTAssertEqual("""
+                ws.init http://server/lightstreamer
+                wsok
+                create_session\r
+                LS_adapter_set=TEST&LS_cid=\(LS_TEST_CID)&LS_send_sync=false&LS_cause=api
+                WSOK
+                CONOK,sid,70000,5000,*
+                METADATA_STATE,started
+                METADATA_STATE,started
+                METADATA_STATE, unknown%2C+state\u{20}
+                ws.dispose
+                http.send http://server/lightstreamer/bind_session.txt?LS_protocol=\(TLCP_VERSION)
+                LS_session=sid&LS_recovery_from=3&LS_polling=true&LS_polling_millis=0&LS_idle_millis=0&LS_cause=ws.error
+                """, self.io.trace)
+            XCTAssertEqual("""
+                onMetadataAdapterStateChange started
+                onMetadataAdapterStateChange started
+                onMetadataAdapterStateChange  unknown%2C+state\u{20}
+                """, self.adapterStateDelegate.trace)
+        }
+    }
+
+    func testMetadataAdapterState_Skip() {
+        client = newClient("http://server", adapterSet: "TEST")
+        client.addDelegate(adapterStateDelegate)
+        client.connect()
+        ws.onOpen()
+        ws.onText("WSOK")
+        ws.onText("CONOK,sid,70000,5000,*")
+        ws.onText("METADATA_STATE,started")
+        ws.onText("METADATA_STATE,disabled")
+        ws.onError()
+        scheduler.fireRecoveryTimeout()
+
+        http.onText("CONOK,sid,70000,5000,*")
+        http.onText("PROG,0")
+        http.onText("METADATA_STATE,started")
+        http.onText("METADATA_STATE,disabled")
+        http.onText("METADATA_STATE,resumed")
+        http.onText("METADATA_STATE,resumed")
+        http.onError()
+        scheduler.fireRetryTimeout()
+
+        http.onText("CONOK,sid,70000,5000,*")
+        http.onText("PROG,2")
+        http.onText("METADATA_STATE,resumed")
+        http.onText("METADATA_STATE,resumed")
+        http.onText("METADATA_STATE,terminated")
+        http.onText("LOOP,0")
+
+        asyncAssert {
+            XCTAssertEqual("""
+                ws.init http://server/lightstreamer
+                wsok
+                create_session\r
+                LS_adapter_set=TEST&LS_cid=\(LS_TEST_CID)&LS_send_sync=false&LS_cause=api
+                WSOK
+                CONOK,sid,70000,5000,*
+                METADATA_STATE,started
+                METADATA_STATE,disabled
+                ws.dispose
+                http.send http://server/lightstreamer/bind_session.txt?LS_protocol=\(TLCP_VERSION)
+                LS_session=sid&LS_recovery_from=2&LS_polling=true&LS_polling_millis=0&LS_idle_millis=0&LS_cause=ws.error
+                CONOK,sid,70000,5000,*
+                PROG,0
+                METADATA_STATE,started
+                METADATA_STATE,disabled
+                METADATA_STATE,resumed
+                METADATA_STATE,resumed
+                http.dispose
+                http.send http://server/lightstreamer/bind_session.txt?LS_protocol=\(TLCP_VERSION)
+                LS_session=sid&LS_recovery_from=4&LS_polling=true&LS_polling_millis=0&LS_idle_millis=0&LS_cause=recovery.error
+                CONOK,sid,70000,5000,*
+                PROG,2
+                METADATA_STATE,resumed
+                METADATA_STATE,resumed
+                METADATA_STATE,terminated
+                LOOP,0
+                http.dispose
+                ws.init http://server/lightstreamer
+                """, self.io.trace)
+            XCTAssertEqual("""
+                onMetadataAdapterStateChange started
+                onMetadataAdapterStateChange disabled
+                onMetadataAdapterStateChange resumed
+                onMetadataAdapterStateChange resumed
+                onMetadataAdapterStateChange terminated
+                """, self.adapterStateDelegate.trace)
+        }
+    }
+
     func testRecover_CreateWS() {
         client = newClient("http://server")
         client.addDelegate(delegate)
@@ -1227,7 +1480,7 @@ cancel recovery.timeout
                 WSOK
                 CONOK,sid,70000,5000,*
                 control\r
-                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=DISTINCT&LS_group=itm&LS_schema=fld&LS_snapshot=true&LS_ack=false
+                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=DISTINCT&LS_item=itm&LS_field=fld&LS_snapshot=true&LS_ack=false
                 SUBOK,1,1,1
                 U,1,1,a
                 EOS,1,1
@@ -1289,7 +1542,7 @@ cancel recovery.timeout
                 WSOK
                 CONOK,sid,70000,5000,*
                 control\r
-                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=DISTINCT&LS_group=itm&LS_schema=fld&LS_snapshot=true&LS_ack=false
+                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=DISTINCT&LS_item=itm&LS_field=fld&LS_snapshot=true&LS_ack=false
                 ws.dispose
                 http.send http://server/lightstreamer/bind_session.txt?LS_protocol=\(TLCP_VERSION)
                 LS_session=sid&LS_recovery_from=0&LS_polling=true&LS_polling_millis=0&LS_idle_millis=0&LS_cause=ws.error
@@ -1365,7 +1618,7 @@ cancel recovery.timeout
                 WSOK
                 CONOK,sid,70000,5000,*
                 control\r
-                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=DISTINCT&LS_group=itm&LS_schema=fld&LS_snapshot=true&LS_ack=false
+                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=DISTINCT&LS_item=itm&LS_field=fld&LS_snapshot=true&LS_ack=false
                 SUBOK,1,1,1
                 U,1,1,a
                 EOS,1,1
@@ -1434,7 +1687,7 @@ cancel recovery.timeout
                 WSOK
                 CONOK,sid,70000,5000,*
                 control\r
-                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=COMMAND&LS_group=itm&LS_schema=key%20command&LS_snapshot=true&LS_ack=false
+                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=COMMAND&LS_item=itm&LS_field=key&command&LS_snapshot=true&LS_ack=false
                 SUBCMD,1,1,2,1,2
                 U,1,1,a
                 EOS,1,1
@@ -1496,7 +1749,7 @@ cancel recovery.timeout
                 WSOK
                 CONOK,sid,70000,5000,*
                 control\r
-                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=COMMAND&LS_group=itm&LS_schema=key%20command&LS_snapshot=true&LS_ack=false
+                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=COMMAND&LS_item=itm&LS_field=key&command&LS_snapshot=true&LS_ack=false
                 ws.dispose
                 http.send http://server/lightstreamer/bind_session.txt?LS_protocol=\(TLCP_VERSION)
                 LS_session=sid&LS_recovery_from=0&LS_polling=true&LS_polling_millis=0&LS_idle_millis=0&LS_cause=ws.error
@@ -1572,7 +1825,7 @@ cancel recovery.timeout
                 WSOK
                 CONOK,sid,70000,5000,*
                 control\r
-                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=COMMAND&LS_group=itm&LS_schema=key%20command&LS_snapshot=true&LS_ack=false
+                LS_reqId=1&LS_op=add&LS_subId=1&LS_mode=COMMAND&LS_item=itm&LS_field=key&command&LS_snapshot=true&LS_ack=false
                 SUBCMD,1,1,2,1,2
                 U,1,1,a
                 EOS,1,1
@@ -1703,11 +1956,11 @@ cancel recovery.timeout
                 LS_reqId=1&LS_op=register&PN_type=Apple&PN_appId=testApp&PN_deviceToken=tok
                 MPNREG,devid,adapter
                 control\r
-                LS_reqId=2&LS_op=activate&LS_subId=1&LS_mode=DISTINCT&LS_group=itm&LS_schema=fld&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=2&LS_op=activate&LS_subId=1&LS_mode=DISTINCT&LS_item=itm&LS_field=fld&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=3&LS_op=add&LS_subId=2&LS_mode=MERGE&LS_group=DEV-devid&LS_schema=status%20status_timestamp&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered&LS_ack=false
+                LS_reqId=3&LS_op=add&LS_subId=2&LS_mode=MERGE&LS_item=DEV-devid&LS_field=status&status_timestamp&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered&LS_ack=false
                 control\r
-                LS_reqId=4&LS_op=add&LS_subId=3&LS_mode=COMMAND&LS_group=SUBS-devid&LS_schema=key%20command&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered&LS_ack=false
+                LS_reqId=4&LS_op=add&LS_subId=3&LS_mode=COMMAND&LS_item=SUBS-devid&LS_field=key&command&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered&LS_ack=false
                 MPNOK,1,sub1
                 MPNCONF,sub1
                 MPNDEL,sub1
@@ -1859,11 +2112,11 @@ cancel recovery.timeout
                 LS_reqId=1&LS_op=register&PN_type=Apple&PN_appId=testApp&PN_deviceToken=tok
                 MPNREG,devid,adapter
                 control\r
-                LS_reqId=2&LS_op=activate&LS_subId=1&LS_mode=DISTINCT&LS_group=itm&LS_schema=fld&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=2&LS_op=activate&LS_subId=1&LS_mode=DISTINCT&LS_item=itm&LS_field=fld&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=3&LS_op=add&LS_subId=2&LS_mode=MERGE&LS_group=DEV-devid&LS_schema=status%20status_timestamp&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered&LS_ack=false
+                LS_reqId=3&LS_op=add&LS_subId=2&LS_mode=MERGE&LS_item=DEV-devid&LS_field=status&status_timestamp&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered&LS_ack=false
                 control\r
-                LS_reqId=4&LS_op=add&LS_subId=3&LS_mode=COMMAND&LS_group=SUBS-devid&LS_schema=key%20command&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered&LS_ack=false
+                LS_reqId=4&LS_op=add&LS_subId=3&LS_mode=COMMAND&LS_item=SUBS-devid&LS_field=key&command&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered&LS_ack=false
                 MPNOK,1,sub1
                 MPNCONF,sub1
                 MPNDEL,sub1

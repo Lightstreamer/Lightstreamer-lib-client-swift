@@ -63,6 +63,8 @@ public protocol ClientDelegate: AnyObject {
 
      - 11 - streaming is not available because of Server license restrictions (this can only happen with special licenses).
 
+     - 12 - The Metadata Adapter mounted in the specified Adapter Set is incompatible with this protocol version because it uses the older callback-based Java In-Process Adapter SDK.
+
      - 21 - a request for this session has unexpectedly reached a wrong Server instance, which suggests that a routing issue may be in place.
 
      - 30-41 - the current connection or the whole session has been closed by external agents; the possible cause may be:
@@ -218,6 +220,49 @@ public protocol ClientDelegate: AnyObject {
      - SeeAlso: `LightstreamerClient.connectionOptions`
      */
     func client(_ client: LightstreamerClient, didChangeProperty property: String)
+
+    /**
+     Event handler called for every Data Adapter state notification for each Data Adapter included in the session's Adapter Set.
+
+     The state values are `started`, `disabled`, `resumed`, `restarted`, and `terminated`. The expected sequence for each Data Adapter
+     is `started`, followed by zero or more repetitions of `disabled` followed by either `resumed` or `restarted`.
+     A `terminated` notification may occur at any time and may be followed by a new occurrence of that sequence.
+     Adapters based on older Adapter Interface versions may send only `started` and `terminated` notifications.
+
+     Notifications are independent of update activity: updates may precede the initial state notification and may still arrive while
+     the Data Adapter is disabled. Adapter state changes do not implicitly change the stale/resumed state of subscribed items.
+
+     As with other client events, notifications are dispatched asynchronously on the client's callback queue.
+     The default implementation does nothing.
+
+     - Parameter client: The `LightstreamerClient` instance.
+     - Parameter state: The state value received in the message.
+     - Parameter dataAdapterName: The Data Adapter name received in the message.
+     */
+    func client(_ client: LightstreamerClient, didChangeDataAdapterState state: String, forDataAdapter dataAdapterName: String)
+
+    /**
+     Event handler called for every Metadata Adapter state notification.
+
+     The state values are `started`, `disabled`, `resumed`, `restarted`, and `terminated`. The expected sequence is `started`,
+     followed by zero or more repetitions of `disabled` followed by either `resumed` or `restarted`.
+     A `terminated` notification may occur at any time and may be followed by a new occurrence of that sequence.
+     Adapters based on older Adapter Interface versions may send only `started` and `terminated` notifications.
+
+     Notifications are not synchronized with request handling: requests may be issued and succeed before the initial state notification.
+     
+     As with other client events, notifications are dispatched asynchronously on the client's callback queue.
+     The default implementation does nothing.
+
+     - Parameter client: The `LightstreamerClient` instance.
+     - Parameter state: The state value received in the message.
+     */
+    func client(_ client: LightstreamerClient, didChangeMetadataAdapterState state: String)
+}
+
+public extension ClientDelegate {
+    func client(_ client: LightstreamerClient, didChangeDataAdapterState state: String, forDataAdapter dataAdapterName: String) {}
+    func client(_ client: LightstreamerClient, didChangeMetadataAdapterState state: String) {}
 }
 
 /**
@@ -820,8 +865,8 @@ public class LightstreamerClient {
     }
     
     static let IS_ACTIVE = "Cannot subscribe to an active Subscription"
-    static let NO_ITEMS = "Specify property 'items' or 'itemGroup'"
-    static let NO_FIELDS = "Specify property 'fields' or 'fieldSchema'"
+    static let NO_ITEMS = "Specify property 'items'"
+    static let NO_FIELDS = "Specify property 'fields'"
     static let IS_ACTIVE_MPN = "Cannot subscribe to an active MPNSubscription"
     static let NO_DEVICE = "No MPNDevice Registered"
     static let NO_FORMAT = "Specify property 'notificationFormat'"
@@ -1442,6 +1487,8 @@ public class LightstreamerClient {
 
      - Parameter subscription: A `Subscription` object, carrying all the information needed to process real-time values.
 
+     - Precondition: the subscription must be inactive and contain explicit `Subscription.items` and `Subscription.fields` lists.
+
      - SeeAlso: `unsubscribe(_:)`
      */
     public func subscribe(_ subscription: Subscription) {
@@ -1451,8 +1498,8 @@ public class LightstreamerClient {
     func subscribeExt(_ subscription: Subscription, isInternal: Bool = false) {
         synchronized {
             precondition(!subscription.isActive, Self.IS_ACTIVE)
-            precondition(subscription.items != nil || subscription.itemGroup != nil, Self.NO_ITEMS)
-            precondition(subscription.fields != nil || subscription.fieldSchema != nil, Self.NO_FIELDS)
+            precondition(subscription.items != nil, Self.NO_ITEMS)
+            precondition(subscription.fields != nil, Self.NO_FIELDS)
             let sm = SubscriptionManagerLiving(subscription, self)
             if actionLogger.isInfoEnabled {
                 actionLogger.info("\(isInternal ? "Internal subscription" : "Subscription") requested: subId: \(sm.subId) \(String(describing: subscription))")
@@ -1549,7 +1596,7 @@ public class LightstreamerClient {
      (i.e. as soon as there is a session available and subsequently as soon as the MPN device registration succeeds). Differently than real-time subscriptions,
      MPN subscriptions are persisted on the server's MPN Module database and survive the session they were created on.
      
-     If the `coalescing` flag is *set*, the activation of two MPN subscriptions with the same Adapter Set, Data Adapter, Group, Schema and trigger expression will be considered the same MPN subscription. Activating two such subscriptions will result in the second activation modifying the first MPNSubscription (that could have been issued within a previous session). If the `coalescing` flag is *not set*, two activations are always considered different MPN subscriptions, whatever the Adapter Set, Data Adapter, Group, Schema and trigger expression are set.
+     If the `coalescing` flag is *set*, the activation of two MPN subscriptions with the same Adapter Set, Data Adapter, explicit item list, explicit field list and trigger expression will be considered the same MPN subscription. Activating two such subscriptions will result in the second activation modifying the first MPNSubscription (that could have been issued within a previous session). If the `coalescing` flag is *not set*, two activations are always considered different MPN subscriptions, regardless of those settings.
      
      The rationale behind the `coalescing` flag is to allow simple apps to always activate their MPN subscriptions when the app starts, without worrying if
      the same subscriptions have been activated before or not. In fact, since MPN subscriptions are persistent, if they are activated every time the app starts and the `coalescing` flag is not set, every activation is a *new* MPN subscription, leading to multiple push notifications for the same event.
@@ -1567,11 +1614,11 @@ public class LightstreamerClient {
 
      - Parameter mpnSubscription: An `MPNSubscription` object, carrying all the information to route real-time data via push notifications.
 
-     - Parameter coalescing: A flag that specifies if the MPN subscription must coalesce with any pre-existing MPN subscription with the same Adapter Set, Data Adapter, Group, Schema and trigger expression.
+     - Parameter coalescing: A flag that specifies if the MPN subscription must coalesce with any pre-existing MPN subscription with the same Adapter Set, Data Adapter, explicit item list, explicit field list and trigger expression.
 
-     - Precondition: the given MPN subscription must contain a field list/field schema.
+     - Precondition: the given MPN subscription must contain an explicit field list.
      
-     - Precondition: the given MPN subscription must contain a item list/item group.
+     - Precondition: the given MPN subscription must contain an explicit item list.
      
      - Precondition: an MPN device must be registered.
      
@@ -1586,8 +1633,8 @@ public class LightstreamerClient {
             precondition(mpn_device != nil, Self.NO_DEVICE)
             precondition(!mpnSubscription.isActive, Self.IS_ACTIVE_MPN)
             precondition(mpnSubscription.requestedFormat != nil, Self.NO_FORMAT)
-            precondition(mpnSubscription.items != nil || mpnSubscription.itemGroup != nil, Self.NO_ITEMS)
-            precondition(mpnSubscription.fields != nil || mpnSubscription.fieldSchema != nil, Self.NO_FIELDS)
+            precondition(mpnSubscription.items != nil, Self.NO_ITEMS)
+            precondition(mpnSubscription.fields != nil, Self.NO_FIELDS)
             let sm = MpnSubscriptionManager(mpnSubscription, coalescing: coalescing, self)
             if actionLogger.isInfoEnabled {
                 actionLogger.info("MPN Subscription requested: subId: \(sm.subId) \(mpnSubscription) coalescing: \(coalescing)")
@@ -2220,6 +2267,17 @@ public class LightstreamerClient {
                     let n = Double(bw)!
                     evtCONS(.limited(n))
                 }
+            } else if line.starts(with: "METADATA_STATE,") {
+                // METADATA_STATE,<state>
+                let args = line.split(separator: ",", omittingEmptySubsequences: false)
+                let state = String(args[1])
+                evtMETADATA_STATE(state)
+            } else if line.starts(with: "DATA_STATE,") {
+                // DATA_STATE,<state>,<data adapter name>
+                let args = line.split(separator: ",", omittingEmptySubsequences: false)
+                let state = String(args[1])
+                let dataAdapterName = String(args[2])
+                evtDATA_STATE(state, dataAdapterName)
             } else if line.starts(with: "MSGDONE") {
                 // MSGDONE,(*|<sequence>),<prog>,<response>
                 let args = line.split(separator: ",", omittingEmptySubsequences: false)
@@ -2304,6 +2362,25 @@ public class LightstreamerClient {
                 let itemIdx = Int(args[2])!
                 let lostUpdates = Int(args[3])!
                 evtOV(subId, itemIdx, lostUpdates)
+            } else if line.starts(with: "STALE,") {
+                // STALE,<subscription id>,<item index>
+                let args = line.split(separator: ",", omittingEmptySubsequences: false)
+                let subId = Int(args[1])!
+                let itemIdx = Int(args[2])!
+                evtSTALE(subId, itemIdx)
+            } else if line.starts(with: "RESUME,") {
+                // RESUME,<subscription id>,<item index>
+                let args = line.split(separator: ",", omittingEmptySubsequences: false)
+                let subId = Int(args[1])!
+                let itemIdx = Int(args[2])!
+                evtRESUME(subId, itemIdx)
+            } else if line.starts(with: "LOST,") {
+                // LOST,<subscription id>,<item index>,<lost count or ?>
+                let args = line.split(separator: ",", omittingEmptySubsequences: false)
+                let subId = Int(args[1])!
+                let itemIdx = Int(args[2])!
+                let lostUpdates = args[3] == "?" ? -1 : Int(args[3])!
+                evtLOST(subId, itemIdx, lostUpdates)
             } else if line.starts(with: "NOOP") {
                 evtNOOP()
             } else if line.starts(with: "CONERR") {
@@ -4408,6 +4485,54 @@ public class LightstreamerClient {
         }
     }
     
+    func evtMETADATA_STATE(_ state: String) {
+        synchronized {
+            let evt = "METADATA_STATE"
+            if protocolLogger.isDebugEnabled {
+                protocolLogger.debug("\(evt) \(state)")
+            }
+            if inPushing() {
+                if isFreshData() {
+                    trace(evt)
+                    doMETADATA_STATE(state)
+                    if inStreaming() {
+                        evtRestartKeepalive()
+                    }
+                } else {
+                    trace(evt, cond: "stale")
+                    onStaleData()
+                    if inStreaming() {
+                        evtRestartKeepalive()
+                    }
+                }
+            }
+        }
+    }
+
+    func evtDATA_STATE(_ state: String, _ dataAdapterName: String) {
+        synchronized {
+            let evt = "DATA_STATE"
+            if protocolLogger.isDebugEnabled {
+                protocolLogger.debug("\(evt) \(state) \(dataAdapterName)")
+            }
+            if inPushing() {
+                if isFreshData() {
+                    trace(evt)
+                    doDATA_STATE(state, dataAdapterName)
+                    if inStreaming() {
+                        evtRestartKeepalive()
+                    }
+                } else {
+                    trace(evt, cond: "stale")
+                    onStaleData()
+                    if inStreaming() {
+                        evtRestartKeepalive()
+                    }
+                }
+            }
+        }
+    }
+
     func evtMSGDONE(_ sequence: String, _ prog: Int, _ response: String) {
         synchronized {
             let evt = "MSGDONE"
@@ -4624,6 +4749,78 @@ public class LightstreamerClient {
         }
     }
     
+    func evtSTALE(_ subId: Int, _ itemIdx: Pos) {
+        synchronized {
+            let evt = "STALE"
+            if protocolLogger.isDebugEnabled {
+                protocolLogger.debug("\(evt) \(subId) \(itemIdx)")
+            }
+            if inPushing() {
+                if isFreshData() {
+                    trace(evt)
+                    doSTALE(subId, itemIdx)
+                    if inStreaming() {
+                        evtRestartKeepalive()
+                    }
+                } else {
+                    trace(evt, cond: "stale")
+                    onStaleData()
+                    if inStreaming() {
+                        evtRestartKeepalive()
+                    }
+                }
+            }
+        }
+    }
+
+    func evtRESUME(_ subId: Int, _ itemIdx: Pos) {
+        synchronized {
+            let evt = "RESUME"
+            if protocolLogger.isDebugEnabled {
+                protocolLogger.debug("\(evt) \(subId) \(itemIdx)")
+            }
+            if inPushing() {
+                if isFreshData() {
+                    trace(evt)
+                    doRESUME(subId, itemIdx)
+                    if inStreaming() {
+                        evtRestartKeepalive()
+                    }
+                } else {
+                    trace(evt, cond: "stale")
+                    onStaleData()
+                    if inStreaming() {
+                        evtRestartKeepalive()
+                    }
+                }
+            }
+        }
+    }
+
+    func evtLOST(_ subId: Int, _ itemIdx: Pos, _ lostUpdates: Int) {
+        synchronized {
+            let evt = "LOST"
+            if protocolLogger.isDebugEnabled {
+                protocolLogger.debug("\(evt) \(subId) \(itemIdx) \(lostUpdates)")
+            }
+            if inPushing() {
+                if isFreshData() {
+                    trace(evt)
+                    doLOST(subId, itemIdx, lostUpdates)
+                    if inStreaming() {
+                        evtRestartKeepalive()
+                    }
+                } else {
+                    trace(evt, cond: "stale")
+                    onStaleData()
+                    if inStreaming() {
+                        evtRestartKeepalive()
+                    }
+                }
+            }
+        }
+    }
+
     func evtCONF(_ subId: Int, _ freq: RealMaxFrequency) {
         synchronized {
             let evt = "CONF"
@@ -6229,7 +6426,7 @@ public class LightstreamerClient {
         func subscription(_ subscription: Subscription, didLoseUpdates lostUpdates: UInt, forCommandSecondLevelItemWithKey key: String) {}
         func subscription(_ subscription: Subscription, didFailWithErrorCode code: Int, message: String?, forCommandSecondLevelItemWithKey key: String) {}
         func subscription(_ subscription: Subscription, didEndSnapshotForItemName itemName: String?, itemPos: UInt) {}
-        func subscription(_ subscription: Subscription, didLoseUpdates lostUpdates: UInt, forItemName itemName: String?, itemPos: UInt) {}
+        func subscription(_ subscription: Subscription, didLoseUpdates lostUpdates: Int, forItemName itemName: String?, itemPos: UInt, isOverflow: Bool) {}
         func subscription(_ subscription: Subscription, didUpdateItem itemUpdate: ItemUpdate) {}
         func subscriptionDidRemoveDelegate(_ subscription: Subscription) {}
         func subscriptionDidAddDelegate(_ subscription: Subscription) {}
@@ -6322,6 +6519,8 @@ public class LightstreamerClient {
         itemSub.setInternal()
         itemSub.dataAdapter = adapterName
         itemSub.requestedMaxFrequency = .unfiltered
+        // "group" and "schema" are MPN metadata field labels carrying explicit lists,
+        // not subscription configuration identifiers.
         itemSub.commandSecondLevelFields = [
             "status", "status_timestamp", "notification_format", "trigger", "group",
             "schema", "adapter", "mode", "requested_buffer_size", "requested_max_frequency"
@@ -7209,6 +7408,24 @@ public class LightstreamerClient {
         assert(prog <= rec_clientProg)
         rec_serverProg = prog
     }
+
+    private func doMETADATA_STATE(_ state: String) {
+        onFreshData()
+        multicastDelegate.invokeDelegates { delegate in
+            callbackQueue.async {
+                delegate.client(self, didChangeMetadataAdapterState: state)
+            }
+        }
+    }
+
+    private func doDATA_STATE(_ state: String, _ dataAdapterName: String) {
+        onFreshData()
+        multicastDelegate.invokeDelegates { delegate in
+            callbackQueue.async {
+                delegate.client(self, didChangeDataAdapterState: state, forDataAdapter: dataAdapterName)
+            }
+        }
+    }
     
     private func doMSGDONE(_ sequence: String, _ prog: Int, _ response: String) {
         onFreshData()
@@ -7307,6 +7524,36 @@ public class LightstreamerClient {
         }
     }
     
+    private func doSTALE(_ subId: Int, _ itemIdx: Pos) {
+        onFreshData()
+        if let sub = subscriptionManagers[subId] {
+            sub.evtSTALE(itemIdx)
+        } else {
+            let sub = SubscriptionManagerZombie(subId, self)
+            sub.evtSTALE(itemIdx)
+        }
+    }
+
+    private func doRESUME(_ subId: Int, _ itemIdx: Pos) {
+        onFreshData()
+        if let sub = subscriptionManagers[subId] {
+            sub.evtRESUME(itemIdx)
+        } else {
+            let sub = SubscriptionManagerZombie(subId, self)
+            sub.evtRESUME(itemIdx)
+        }
+    }
+
+    private func doLOST(_ subId: Int, _ itemIdx: Pos, _ lostUpdates: Int) {
+        onFreshData()
+        if let sub = subscriptionManagers[subId] {
+            sub.evtLOST(itemIdx, lostUpdates)
+        } else {
+            let sub = SubscriptionManagerZombie(subId, self)
+            sub.evtLOST(itemIdx, lostUpdates)
+        }
+    }
+
     private func doCONF(_ subId: Int, _ freq: RealMaxFrequency) {
         onFreshData()
         if let sub = subscriptionManagers[subId] {

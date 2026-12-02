@@ -23,10 +23,13 @@ protocol SubscriptionManager: AnyObject, Encodable {
     func evtSUBOK(nItems: Int, nFields: Int)
     func evtSUBCMD(nItems: Int, nFields: Int, keyIdx: Int, cmdIdx: Int)
     func evtUNSUB()
-    func evtU(_ itemIdx: Int, _ values: [Pos:FieldValue]) throws 
+    func evtU(_ itemIdx: Int, _ values: [Pos:FieldValue]) throws
     func evtEOS(_ itemIdx: Int)
     func evtCS(_ itemIdx: Int)
     func evtOV(_ itemIdx: Int, _ lostUpdates: Int)
+    func evtSTALE(_ itemIdx: Int)
+    func evtRESUME(_ itemIdx: Int)
+    func evtLOST(_ itemIdx: Int, _ lostUpdates: Int)
     func evtCONF(_ freq: RealMaxFrequency)
 }
 
@@ -369,6 +372,39 @@ class SubscriptionManagerLiving: SubscriptionManager {
         }
     }
     
+    func evtSTALE(_ itemIdx: Int) {
+        synchronized {
+            let evt = "STALE"
+            if s_s == .s10 {
+                trace(evt, State_s.s10, State_s.s10)
+                doSTALE(itemIdx)
+                s_s = .s10
+            }
+        }
+    }
+
+    func evtRESUME(_ itemIdx: Int) {
+        synchronized {
+            let evt = "RESUME"
+            if s_s == .s10 {
+                trace(evt, State_s.s10, State_s.s10)
+                doRESUME(itemIdx)
+                s_s = .s10
+            }
+        }
+    }
+
+    func evtLOST(_ itemIdx: Int, _ lostUpdates: Int) {
+        synchronized {
+            let evt = "LOST"
+            if s_s == .s10 {
+                trace(evt, State_s.s10, State_s.s10)
+                doLOST(itemIdx, lostUpdates)
+                s_s = .s10
+            }
+        }
+    }
+
     func evtCONF(_ freq: RealMaxFrequency) {
         synchronized {
             let evt = "CONF"
@@ -447,22 +483,20 @@ class SubscriptionManagerLiving: SubscriptionManager {
     }
     
     private func encodeAdd(isWS: Bool) -> String {
+        guard let items = m_subscription.items else {
+            preconditionFailure(LightstreamerClient.NO_ITEMS)
+        }
+        guard let fields = m_subscription.fields else {
+            preconditionFailure(LightstreamerClient.NO_FIELDS)
+        }
         let req = LsRequestBuilder()
         m_lastAddReqId = m_client.generateFreshReqId()
         req.LS_reqId(m_lastAddReqId!)
         req.LS_op("add")
         req.LS_subId(m_subId)
         req.LS_mode(m_subscription.mode.rawValue)
-        if let group = m_subscription.itemGroup {
-            req.LS_group(group)
-        } else if let items = m_subscription.items {
-            req.LS_group(items.joined(separator: " "))
-        }
-        if let schema = m_subscription.fieldSchema {
-            req.LS_schema(schema)
-        } else if let fields = m_subscription.fields {
-            req.LS_schema(fields.joined(separator: " "))
-        }
+        req.LS_item(items)
+        req.LS_field(fields)
         if let adapter = m_subscription.dataAdapter {
             req.LS_data_adapter(adapter)
         }
@@ -632,7 +666,19 @@ class SubscriptionManagerLiving: SubscriptionManager {
     }
     
     private func doOV(_ itemIdx: Int, _ lostUpdates: Int) {
-        m_subscription.fireOnLostUpdates(itemIdx, lostUpdates, subId: m_subId)
+        m_subscription.fireOnLostUpdates(itemIdx, lostUpdates, isOverflow: true, subId: m_subId)
+    }
+
+    private func doSTALE(_ itemIdx: Int) {
+        m_subscription.fireOnItemStale(itemIdx, subId: m_subId)
+    }
+
+    private func doRESUME(_ itemIdx: Int) {
+        m_subscription.fireOnItemResume(itemIdx, subId: m_subId)
+    }
+
+    private func doLOST(_ itemIdx: Int, _ lostUpdates: Int) {
+        m_subscription.fireOnLostUpdates(itemIdx, lostUpdates, isOverflow: false, subId: m_subId)
     }
     
     private func doCONF(_ freq: RealMaxFrequency) {
@@ -647,6 +693,6 @@ class SubscriptionManagerLiving: SubscriptionManager {
 }
 
 private func is2LevelCommand(_ sub: Subscription) -> Bool {
-    sub.mode == .COMMAND && (sub.commandSecondLevelFields != nil || sub.commandSecondLevelFieldSchema != nil)
+    sub.mode == .COMMAND && sub.commandSecondLevelFields != nil
 }
 
