@@ -83,7 +83,6 @@ class MpnSubscriptionManager: Encodable {
     var s_ab: State_ab?
     var s_ct: State_ct?
     let m_subId: Int!
-    let m_coalescing: Bool
     var m_lastActivateReqId: Int?
     var m_lastConfigureReqId: Int?
     var m_lastDeactivateReqId: Int?
@@ -94,10 +93,9 @@ class MpnSubscriptionManager: Encodable {
     let m_subscription: MPNSubscription
     unowned let m_client: LightstreamerClient
         
-    init(_ sub: MPNSubscription, coalescing: Bool, _ client: LightstreamerClient) {
+    init(_ sub: MPNSubscription, _ client: LightstreamerClient) {
         self.lock = client.lock
         m_subId = client.generateFreshSubId()
-        m_coalescing = coalescing
         m_initFormat = sub.requestedFormat
         m_initTrigger = sub.requestedTrigger
         m_subscription = sub
@@ -110,7 +108,6 @@ class MpnSubscriptionManager: Encodable {
     init(_ mpnSubId: String, _ client: LightstreamerClient) {
         self.lock = client.lock
         m_subId = nil
-        m_coalescing = false
         m_initFormat = nil
         m_initTrigger = nil
         m_subscription = MPNSubscription(mpnSubId)
@@ -783,12 +780,6 @@ class MpnSubscriptionManager: Encodable {
         if let trigger = m_initTrigger {
             req.PN_trigger(trigger)
         }
-        // TODO Remove support for non-coalescing subscriptions.
-//        if m_coalescing {
-//            req.PN_coalescing(true)
-//        }
-        // Temporarily, the parameter is forced to true.
-        req.PN_coalescing(true)
         if protocolLogger.isInfoEnabled {
             protocolLogger.info("Sending MPNSubscription activate: \(req)")
         }

@@ -1564,7 +1564,7 @@ public class LightstreamerClient {
     /**
      Operation method that registers the MPN device on the server's MPN Module.
      
-     By registering an MPN device, the client enables MPN functionalities such as `subscribeMPN(_:coalescing:)` and `resetMPNBadge()`.
+     By registering an MPN device, the client enables MPN functionalities such as `subscribeMPN(_:)` and `resetMPNBadge()`.
      
      **Edition note:** MPN is an optional feature, available depending on Edition and License Type. To know what features are enabled by your license,
      please see the License tab of the Monitoring Dashboard (by default, available at &#47;dashboard).
@@ -1575,7 +1575,7 @@ public class LightstreamerClient {
      
      - Parameter mpnDevice: An `MPNDevice` object, carrying all the information about the MPN device.
      
-     - SeeAlso: `subscribeMPN(_:coalescing:)`
+     - SeeAlso: `subscribeMPN(_:)`
 
      - SeeAlso: `resetMPNBadge()`
      */
@@ -1596,10 +1596,9 @@ public class LightstreamerClient {
      (i.e. as soon as there is a session available and subsequently as soon as the MPN device registration succeeds). Differently than real-time subscriptions,
      MPN subscriptions are persisted on the server's MPN Module database and survive the session they were created on.
      
-     If the `coalescing` flag is *set*, the activation of two MPN subscriptions with the same Adapter Set, Data Adapter, explicit item list, explicit field list and trigger expression will be considered the same MPN subscription. Activating two such subscriptions will result in the second activation modifying the first MPNSubscription (that could have been issued within a previous session). If the `coalescing` flag is *not set*, two activations are always considered different MPN subscriptions, regardless of those settings.
-     
-     The rationale behind the `coalescing` flag is to allow simple apps to always activate their MPN subscriptions when the app starts, without worrying if
-     the same subscriptions have been activated before or not. In fact, since MPN subscriptions are persistent, if they are activated every time the app starts and the `coalescing` flag is not set, every activation is a *new* MPN subscription, leading to multiple push notifications for the same event.
+     MPN subscriptions are coalescing: if the server already holds an MPN subscription with the same Adapter Set, Data Adapter, items, fields, mode and
+     trigger expression (possibly activated in a previous session), activating a new one does not create a duplicate. Instead, the existing
+     subscription is updated with the new properties and keeps its subscription ID. Otherwise, a new MPN subscription is created.
      
      **Edition note:** MPN is an optional feature, available depending on Edition and License Type. To know what features are enabled by your license,
      please see the License tab of the Monitoring Dashboard (by default, available at &#47;dashboard).
@@ -1614,8 +1613,6 @@ public class LightstreamerClient {
 
      - Parameter mpnSubscription: An `MPNSubscription` object, carrying all the information to route real-time data via push notifications.
 
-     - Parameter coalescing: A flag that specifies if the MPN subscription must coalesce with any pre-existing MPN subscription with the same Adapter Set, Data Adapter, explicit item list, explicit field list and trigger expression.
-
      - Precondition: the given MPN subscription must contain an explicit field list.
      
      - Precondition: the given MPN subscription must contain an explicit item list.
@@ -1628,16 +1625,16 @@ public class LightstreamerClient {
      
      - SeeAlso: `unsubscribeMultipleMPN(_:)`
      */
-    public func subscribeMPN(_ mpnSubscription: MPNSubscription, coalescing: Bool) {
+    public func subscribeMPN(_ mpnSubscription: MPNSubscription) {
         synchronized {
             precondition(mpn_device != nil, Self.NO_DEVICE)
             precondition(!mpnSubscription.isActive, Self.IS_ACTIVE_MPN)
             precondition(mpnSubscription.requestedFormat != nil, Self.NO_FORMAT)
             precondition(mpnSubscription.items != nil, Self.NO_ITEMS)
             precondition(mpnSubscription.fields != nil, Self.NO_FIELDS)
-            let sm = MpnSubscriptionManager(mpnSubscription, coalescing: coalescing, self)
+            let sm = MpnSubscriptionManager(mpnSubscription, self)
             if actionLogger.isInfoEnabled {
-                actionLogger.info("MPN Subscription requested: subId: \(sm.subId) \(mpnSubscription) coalescing: \(coalescing)")
+                actionLogger.info("MPN Subscription requested: subId: \(sm.subId) \(mpnSubscription)")
             }
             sm.evtExtMpnSubscribe()
         }
@@ -1661,7 +1658,7 @@ public class LightstreamerClient {
 
      - Precondition: an MPN device must be registered.
 
-     - SeeAlso: `subscribeMPN(_:coalescing:)`
+     - SeeAlso: `subscribeMPN(_:)`
 
      - SeeAlso: `unsubscribeMultipleMPN(_:)`
      */
@@ -1706,7 +1703,7 @@ public class LightstreamerClient {
      
      - Precondition: an MPN device must be registered.
 
-     - SeeAlso: `subscribeMPN(_:coalescing:)`
+     - SeeAlso: `subscribeMPN(_:)`
      
      - SeeAlso: `unsubscribeMPN(_:)`
      */

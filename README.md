@@ -173,7 +173,7 @@ let fields = [ "stock_name", "last_price" ]
 let sub = MPNSubscription(subscriptionMode: .MERGE, items: items, fields: fields)
 sub.notificationFormat = format
 sub.triggerExpression = "Double.parseDouble($[2])>45.0"
-client.subscribeMPN(sub, coalescing: true)
+client.subscribeMPN(sub)
 ```
 
 The notification format lets you specify how to format the notification message. It can contain a special syntax that lets you compose the message with the content of the subscription updates (see §5.4.1 of the [General Concepts guide](https://lightstreamer.com/distros/ls-server/7.4.5/docs/General%20Concepts.pdf) ).

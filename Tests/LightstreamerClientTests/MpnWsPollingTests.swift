@@ -163,6 +163,8 @@ class MpnWsPollingTests: BaseTestCase {
             XCTAssertEqual("""
                 dev.onStatus REGISTERED 0
                 dev.onRegister
+                dev.onStatus REGISTERED 0
+                dev.onRegister
                 """, self.mpnDevDelegate.trace)
         }
     }
@@ -273,7 +275,7 @@ class MpnWsPollingTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         
         asyncAssert(after: 0.5) {
             XCTAssertEqual(self.preamble + """
@@ -310,7 +312,7 @@ class MpnWsPollingTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -373,7 +375,7 @@ class MpnWsPollingTests: BaseTestCase {
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("fmt", sub.notificationFormat)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.notificationFormat = "new fmt"
         
@@ -424,7 +426,7 @@ class MpnWsPollingTests: BaseTestCase {
         sub.triggerExpression = "trg"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("trg", sub.triggerExpression)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.triggerExpression = "new trg"
         
@@ -474,12 +476,12 @@ class MpnWsPollingTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
-        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
+        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i2", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub4")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -488,7 +490,7 @@ class MpnWsPollingTests: BaseTestCase {
         ws.onText("SUBOK,5,1,10")
         ws.onText("SUBOK,6,1,10")
         ws.onText("U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#")
-        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#")
+        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#")
         
         async(after: 0.2) {
             self.client.unsubscribeMultipleMPN(.ALL)
@@ -508,7 +510,7 @@ class MpnWsPollingTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub4
                 SUBCMD,2,1,2,1,2
@@ -521,7 +523,7 @@ class MpnWsPollingTests: BaseTestCase {
                 SUBOK,5,1,10
                 SUBOK,6,1,10
                 U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#
-                U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#
+                U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#
                 control\r
                 LS_reqId=8&LS_op=deactivate&PN_deviceId=devid
                 REQOK,8

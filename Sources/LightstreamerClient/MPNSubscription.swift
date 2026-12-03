@@ -45,7 +45,7 @@ public protocol MPNSubscriptionDelegate {
      This event handler is always called before other events related to the same subscription.
      
      Note that this event can be called multiple times in the life of an `MPNSubscription` instance only in case it is subscribed multiple times
-     through `LightstreamerClient.unsubscribeMPN(_:)` and `LightstreamerClient.subscribeMPN(_:coalescing:)`. Two consecutive calls to this method are not possible, as before a second `mpnSubscriptionDidSubscribe:` event an `mpnSubscriptionDidUnsubscribe(_:)` event is always fired.
+     through `LightstreamerClient.unsubscribeMPN(_:)` and `LightstreamerClient.subscribeMPN(_:)`. Two consecutive calls to this method are not possible, as before a second `mpnSubscriptionDidSubscribe:` event an `mpnSubscriptionDidUnsubscribe(_:)` event is always fired.
      
      - Parameter subscription: The `MPNSubscription` involved.
      */
@@ -55,7 +55,7 @@ public protocol MPNSubscriptionDelegate {
      
      After this call no more events can be received until a new `mpnSubscriptionDidSubscribe(_:)` event.
      
-     Note that this event can be called multiple times in the life of an `MPNSubscription` instance only in case it is subscribed multiple times through `LightstreamerClient.unsubscribeMPN(_:)` and `LightstreamerClient.subscribeMPN(_:coalescing:)`. Two consecutive calls to this method are not possible, as before a second `mpnSubscriptionDidUnsubscribe:` event an `mpnSubscriptionDidSubscribe(_:)` event is always fired.
+     Note that this event can be called multiple times in the life of an `MPNSubscription` instance only in case it is subscribed multiple times through `LightstreamerClient.unsubscribeMPN(_:)` and `LightstreamerClient.subscribeMPN(_:)`. Two consecutive calls to this method are not possible, as before a second `mpnSubscriptionDidUnsubscribe:` event an `mpnSubscriptionDidSubscribe(_:)` event is always fired.
      
      - Parameter subscription: The `MPNSubscription` involved.
      */
@@ -155,7 +155,7 @@ public protocol MPNSubscriptionDelegate {
      
      For this event to be called the `MPNSubscription` must have a `MPNSubscription.triggerExpression` set and it must have been evaluated to true at least once.
      
-     Note that this event can be called multiple times in the life of an `MPNSubscription` instance only in case it is subscribed multiple times through `LightstreamerClient.unsubscribeMPN(_:)` and `LightstreamerClient.subscribeMPN(_:coalescing:)`. Two consecutive calls to this method are not possible.
+     Note that this event can be called multiple times in the life of an `MPNSubscription` instance only in case it is subscribed multiple times through `LightstreamerClient.unsubscribeMPN(_:)` and `LightstreamerClient.subscribeMPN(_:)`. Two consecutive calls to this method are not possible.
      
      Note also that in some server clustering configurations this event may not be called. The corrisponding push notification is always sent, though.
 
@@ -181,7 +181,7 @@ public protocol MPNSubscriptionDelegate {
     /**
      Event handler called each time the value of a property of `MPNSubscription` is changed.
      
-     Properties can be modified by direct calls to them or by server sent events. A propery may be changed by a server sent event when the MPN subscription is modified, or when two MPN subscriptions coalesce (see `LightstreamerClient.subscribeMPN(_:coalescing:)`).
+     Properties can be modified by direct calls to them or by server sent events. A property may change when the server modifies the MPN subscription or coalesces a new activation with it (see `LightstreamerClient.subscribeMPN(_:)`).
      
      Possible property names are the following:
      
@@ -284,7 +284,7 @@ public extension MPNSubscriptionDelegate {
  `LightstreamerClient.register(forMPN:)`.
  
  After creation, an MPNSubscription object is in the "inactive" state. When an MPNSubscription object is subscribed to on an `LightstreamerClient`
- object, through the `LightstreamerClient.subscribeMPN(_:coalescing:)` method, its state switches to "active". This means that the subscription request is being sent to the Lightstreamer Server. Once the server accepted the request, it begins to send real-time events via native push notifications and
+ object, through the `LightstreamerClient.subscribeMPN(_:)` method, its state switches to "active". This means that the subscription request is being sent to the Lightstreamer Server. Once the server accepted the request, it begins to send real-time events via native push notifications and
  the MPNSubscription object switches to the "subscribed" state.
  
  If a `triggerExpression` is set, the MPN subscription does not send any push notifications until the expression evaluates to true. When this happens,
@@ -408,7 +408,7 @@ public class MPNSubscription: CustomStringConvertible {
     /**
      Creates an object to be used to describe an MPN subscription that is going to be subscribed to through the MPN Module of Lightstreamer Server.
      
-     The object can be supplied to `LightstreamerClient.subscribeMPN(_:coalescing:)` in order to bring the MPN subscription to "active" state.
+     The object can be supplied to `LightstreamerClient.subscribeMPN(_:)` in order to bring the MPN subscription to "active" state.
      
      Note that all of the methods used to describe the subscription to the server, except `triggerExpression` and `notificationFormat`, can only be called while the instance is in the "inactive" state.
      
@@ -428,7 +428,7 @@ public class MPNSubscription: CustomStringConvertible {
     /**
      Creates an object to be used to describe an MPN subscription that is going to be subscribed to through the MPN Module of Lightstreamer Server.
      
-     The object can be supplied to `LightstreamerClient.subscribeMPN(_:coalescing:)` in order to bring the MPN subscription to "active" state.
+     The object can be supplied to `LightstreamerClient.subscribeMPN(_:)` in order to bring the MPN subscription to "active" state.
      
      Note that all of the methods used to describe the subscription to the server, except `triggerExpression` and `notificationFormat`, can only be called while the instance is in the "inactive" state.
      
@@ -453,7 +453,7 @@ public class MPNSubscription: CustomStringConvertible {
     /**
      Creates an object to be used to describe an MPN subscription that is going to be subscribed to through the MPN Module of Lightstreamer Server.
      
-     The object can be supplied to `LightstreamerClient.subscribeMPN(_:coalescing:)` in order to bring the MPN subscription to "active" state.
+     The object can be supplied to `LightstreamerClient.subscribeMPN(_:)` in order to bring the MPN subscription to "active" state.
      
      Note that all of the methods used to describe the subscription to the server, except `triggerExpression` and `notificationFormat`, can only be called while the instance is in the "inactive" state.
      
@@ -484,7 +484,7 @@ public class MPNSubscription: CustomStringConvertible {
     /**
      Creates an MPNSubscription object copying subscription mode, items, fields and data adapter from the specified real-time subscription.
      
-     The object can be supplied to `LightstreamerClient.subscribeMPN(_:coalescing:)` in order to bring the MPN subscription to "active" state.
+     The object can be supplied to `LightstreamerClient.subscribeMPN(_:)` in order to bring the MPN subscription to "active" state.
      
      Note that all of the methods used to describe the subscription to the server, except `triggerExpression` and `notificationFormat`, can only be called while the instance is in the "inactive" state.
 
@@ -529,7 +529,7 @@ public class MPNSubscription: CustomStringConvertible {
     /**
      Creates an MPNSubscription object copying all properties from the specified MPN subscription.
      
-     The object can be supplied to `LightstreamerClient.subscribeMPN(_:coalescing:)` in order to bring the MPN subscription to "active" state.
+     The object can be supplied to `LightstreamerClient.subscribeMPN(_:)` in order to bring the MPN subscription to "active" state.
      
      Note that all of the methods used to describe the subscription to the server, except `triggerExpression` and `notificationFormat`, can only be called while the instance is in the "inactive" state.
      
@@ -887,13 +887,13 @@ public class MPNSubscription: CustomStringConvertible {
      
      Most of the MPNSubscription properties cannot be modified if an MPNSubscription is "active".
      
-     The status of an MPNSubscription is changed to "active" through the `LightstreamerClient.subscribeMPN(_:coalescing:)` method and back to "inactive" through the `LightstreamerClient.unsubscribeMPN(_:)` and `LightstreamerClient.unsubscribeMultipleMPN(_:)` ones.
+     The status of an MPNSubscription is changed to "active" through the `LightstreamerClient.subscribeMPN(_:)` method and back to "inactive" through the `LightstreamerClient.unsubscribeMPN(_:)` and `LightstreamerClient.unsubscribeMultipleMPN(_:)` ones.
      
      **Lifecycle:** this property can be read at any time.
      
      - SeeAlso: `status`
 
-     - SeeAlso: `LightstreamerClient.subscribeMPN(_:coalescing:)`
+     - SeeAlso: `LightstreamerClient.subscribeMPN(_:)`
      
      - SeeAlso: `LightstreamerClient.unsubscribeMPN(_:)`
      
@@ -928,7 +928,7 @@ public class MPNSubscription: CustomStringConvertible {
      Checks if the MPNSubscription is currently triggered or not.
      
      This flag is switched to `true` when a trigger expression has been set and it evaluated to true at least once. For this to happen, the subscription
-     must already be in `isActive` and `isSubscribed` states. It is switched back to `false` if the subscription is modified with a `LightstreamerClient.subscribeMPN(_:coalescing:)` call on a copy of it, deleted with `LightstreamerClient.unsubscribeMPN(_:)` or `LightstreamerClient.unsubscribeMultipleMPN(_:)` calls, and server sent subscription events.
+     must already be in `isActive` and `isSubscribed` states. It is switched back to `false` if the subscription is modified with a `LightstreamerClient.subscribeMPN(_:)` call on a copy of it, deleted with `LightstreamerClient.unsubscribeMPN(_:)` or `LightstreamerClient.unsubscribeMultipleMPN(_:)` calls, and server sent subscription events.
 
      **Lifecycle:** this property can be read at any time.
 
@@ -988,8 +988,8 @@ public class MPNSubscription: CustomStringConvertible {
      The ID is available only after the MPN subscription has been successfully subscribed on the server. I.e. when its status is `SUBSCRIBED` or `TRIGGERED`.
      
      Note: more than one MPNSubscription may exists at any given time referring to the same MPN subscription, and thus with the same subscription ID.
-     For instace, copying an MPNSubscription with the copy initializer creates a second MPNSubscription instance with the same subscription ID. Also,
-     the `coalescing` flag of `LightstreamerClient.subscribeMPN(_:coalescing:)` may cause the assignment of a pre-existing MPN subscription ID to the new subscription.
+     When an activation through `LightstreamerClient.subscribeMPN(_:coalescing:)` matches an existing subscription, the new instance receives the
+     existing subscription ID.
      
      Two MPNSubscription objects with the same subscription ID always represent the same server-side MPN subscription. It is the client's duty to keep the status and properties of these objects up to date and aligned.
      

@@ -120,10 +120,6 @@ class LsRequestBuilder: CustomStringConvertible {
         addParam("PN_trigger", val)
     }
     
-    func PN_coalescing(_ val: Bool) {
-        addParam("PN_coalescing", val)
-    }
-    
     func LS_requested_max_frequency(_ val: String) {
         addParam("LS_requested_max_frequency", val)
     }

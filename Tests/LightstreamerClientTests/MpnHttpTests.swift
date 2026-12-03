@@ -190,6 +190,8 @@ class MpnHttpTests: BaseTestCase {
             XCTAssertEqual("""
                 dev.onStatus REGISTERED 0
                 dev.onRegister
+                dev.onStatus REGISTERED 0
+                dev.onRegister
                 """, self.mpnDevDelegate.trace)
         }
     }
@@ -311,7 +313,7 @@ class MpnHttpTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         
         asyncAssert(after: 0.5) {
             XCTAssertEqual(self.preamble + """
@@ -360,7 +362,7 @@ class MpnHttpTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ctrl.onText("REQOK,4")
         ctrl.onDone()
         http.onText("MPNOK,3,sub3")
@@ -441,7 +443,7 @@ class MpnHttpTests: BaseTestCase {
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("fmt", sub.notificationFormat)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ctrl.onText("REQOK,4")
         ctrl.onDone()
         http.onText("MPNOK,3,sub3")
@@ -508,7 +510,7 @@ class MpnHttpTests: BaseTestCase {
         sub.triggerExpression = "trg"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("trg", sub.triggerExpression)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ctrl.onText("REQOK,4")
         ctrl.onDone()
         http.onText("MPNOK,3,sub3")
@@ -574,12 +576,12 @@ class MpnHttpTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
-        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
+        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i2", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub2)
         ctrl.onText("REQOK,4")
         ctrl.onDone()
         http.onText("MPNOK,3,sub3")
@@ -596,7 +598,7 @@ class MpnHttpTests: BaseTestCase {
         ctrl.onDone()
         http.onText("SUBOK,6,1,10")
         http.onText("U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#")
-        http.onText("U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#")
+        http.onText("U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#")
         
         async(after: 0.2) {
             self.client.unsubscribeMultipleMPN(.ALL)
@@ -624,7 +626,7 @@ class MpnHttpTests: BaseTestCase {
                 REQOK,4
                 ctrl.dispose
                 ctrl.send http://server/lightstreamer/control.txt?LS_protocol=\(TLCP_VERSION)&LS_session=sid
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 REQOK,5
                 ctrl.dispose
@@ -643,7 +645,7 @@ class MpnHttpTests: BaseTestCase {
                 ctrl.dispose
                 SUBOK,6,1,10
                 U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#
-                U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#
+                U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#
                 ctrl.send http://server/lightstreamer/control.txt?LS_protocol=\(TLCP_VERSION)&LS_session=sid
                 LS_reqId=8&LS_op=deactivate&PN_deviceId=devid
                 REQOK,8

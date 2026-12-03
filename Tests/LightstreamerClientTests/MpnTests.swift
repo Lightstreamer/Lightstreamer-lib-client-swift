@@ -495,6 +495,8 @@ final class MpnTests: BaseTestCase {
             XCTAssertEqual("""
                 dev.onStatus REGISTERED 0
                 dev.onRegister
+                dev.onStatus REGISTERED 0
+                dev.onRegister
                 """, self.mpnDevDelegate.trace)
         }
     }
@@ -530,6 +532,8 @@ final class MpnTests: BaseTestCase {
                 MPNREG,devid,adapter
                 """, self.io.trace)
             XCTAssertEqual("""
+                dev.onStatus REGISTERED 0
+                dev.onRegister
                 dev.onStatus REGISTERED 0
                 dev.onRegister
                 """, self.mpnDevDelegate.trace)
@@ -1554,7 +1558,7 @@ final class MpnTests: BaseTestCase {
         async(after: 0.2) {
             self.client.resetMPNBadge()
             self.client.unsubscribeMultipleMPN(.ALL)
-            self.client.subscribeMPN(sub, coalescing: false)
+            self.client.subscribeMPN(sub)
             self.ws.onError()
             self.scheduler.fireRetryTimeout()
             self.ws.onOpen()
@@ -1634,7 +1638,7 @@ final class MpnTests: BaseTestCase {
         async(after: 0.2) {
             self.client.resetMPNBadge()
             self.client.unsubscribeMultipleMPN(.ALL)
-            self.client.subscribeMPN(sub, coalescing: false)
+            self.client.subscribeMPN(sub)
             self.ws.onError()
             self.scheduler.fireRecoveryTimeout()
             self.http.onText("CONOK,sid,70000,5000,*")

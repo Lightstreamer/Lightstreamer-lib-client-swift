@@ -941,9 +941,10 @@ final class BatchTests: BaseTestCase {
         let sub1 = MPNSubscription(subscription: sub)
         sub1.notificationFormat = "fmt1"
         let sub2 = MPNSubscription(subscription: sub)
+        sub2.items = ["itm2"]
         sub2.notificationFormat = "fmt2"
-        client.subscribeMPN(sub1, coalescing: false)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub1)
+        client.subscribeMPN(sub2)
         client.unsubscribeMultipleMPN(.TRIGGERED)
         client.resetMPNBadge()
         
@@ -995,7 +996,7 @@ final class BatchTests: BaseTestCase {
                 CONOK,sid,70000,5000,*
                 control\r
                 LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=itm1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt1\r
-                LS_reqId=6&LS_op=activate&LS_subId=5&LS_mode=MERGE&LS_item=itm1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt2\r
+                LS_reqId=6&LS_op=activate&LS_subId=5&LS_mode=MERGE&LS_item=itm2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt2\r
                 LS_reqId=7&LS_op=deactivate&PN_deviceId=devid&PN_subscriptionStatus=TRIGGERED\r
                 LS_reqId=8&LS_op=reset_badge&PN_deviceId=devid
                 REQOK,5
@@ -1094,9 +1095,10 @@ final class BatchTests: BaseTestCase {
         let sub1 = MPNSubscription(subscription: sub)
         sub1.notificationFormat = "fmt1"
         let sub2 = MPNSubscription(subscription: sub)
+        sub2.items = ["itm2"]
         sub2.notificationFormat = "fmt2"
-        client.subscribeMPN(sub1, coalescing: false)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub1)
+        client.subscribeMPN(sub2)
         client.unsubscribeMultipleMPN(.TRIGGERED)
         client.resetMPNBadge()
         
@@ -1136,7 +1138,7 @@ final class BatchTests: BaseTestCase {
                 LS_reqId=3&LS_op=add&LS_subId=2&LS_mode=MERGE&LS_item=DEV-devid&LS_field=status&status_timestamp&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered\r
                 LS_reqId=4&LS_op=add&LS_subId=3&LS_mode=COMMAND&LS_item=SUBS-devid&LS_field=key&command&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered\r
                 LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=itm1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt1\r
-                LS_reqId=6&LS_op=activate&LS_subId=5&LS_mode=MERGE&LS_item=itm1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt2\r
+                LS_reqId=6&LS_op=activate&LS_subId=5&LS_mode=MERGE&LS_item=itm2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt2\r
                 LS_reqId=7&LS_op=deactivate&PN_deviceId=devid&PN_subscriptionStatus=TRIGGERED\r
                 LS_reqId=8&LS_op=reset_badge&PN_deviceId=devid
                 REQOK,3
@@ -1182,9 +1184,10 @@ final class BatchTests: BaseTestCase {
         let sub1 = MPNSubscription(subscription: sub)
         sub1.notificationFormat = "fmt1"
         let sub2 = MPNSubscription(subscription: sub)
+        sub2.items = ["itm2"]
         sub2.notificationFormat = "fmt2"
-        client.subscribeMPN(sub1, coalescing: false)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub1)
+        client.subscribeMPN(sub2)
         client.unsubscribeMultipleMPN(.TRIGGERED)
         client.resetMPNBadge()
         
@@ -1224,7 +1227,7 @@ final class BatchTests: BaseTestCase {
                 LS_reqId=3&LS_op=add&LS_subId=2&LS_mode=MERGE&LS_item=DEV-devid&LS_field=status&status_timestamp&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered\r
                 LS_reqId=4&LS_op=add&LS_subId=3&LS_mode=COMMAND&LS_item=SUBS-devid&LS_field=key&command&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered\r
                 LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=itm1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt1\r
-                LS_reqId=6&LS_op=activate&LS_subId=5&LS_mode=MERGE&LS_item=itm1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt2\r
+                LS_reqId=6&LS_op=activate&LS_subId=5&LS_mode=MERGE&LS_item=itm2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt2\r
                 LS_reqId=7&LS_op=deactivate&PN_deviceId=devid&PN_subscriptionStatus=TRIGGERED\r
                 LS_reqId=8&LS_op=reset_badge&PN_deviceId=devid
                 REQOK,3

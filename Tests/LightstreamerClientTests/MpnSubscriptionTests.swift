@@ -138,7 +138,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         
         client.connect()
         ws.onOpen()
@@ -185,7 +185,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         XCTAssertEqual(.s41, client.mpnSubscriptionManagers[0].s_m)
         
         client.connect()
@@ -226,7 +226,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         XCTAssertEqual(.s41, client.mpnSubscriptionManagers[0].s_m)
         
         client.connect()
@@ -266,7 +266,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         
         asyncAssert(after: 0.5) {
             XCTAssertEqual(self.preamble + """
@@ -292,7 +292,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("REQERR,4,-5,error")
         
         asyncAssert(after: 0.5) {
@@ -322,7 +322,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("REQOK,4")
         
         asyncAssert(after: 0.5) {
@@ -352,7 +352,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("REQOK,4")
         ws.onText("MPNOK,3,sub3")
         
@@ -385,7 +385,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         
         asyncAssert(after: 0.5) {
@@ -426,7 +426,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         XCTAssertEqual(.MERGE, sub.mode)
         XCTAssertEqual(nil, sub.requestedBufferSize)
         XCTAssertEqual(nil, sub.requestedMaxFrequency)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -491,7 +491,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         XCTAssertEqual(.MERGE, sub.mode)
         XCTAssertEqual(nil, sub.requestedBufferSize)
         XCTAssertEqual(nil, sub.requestedMaxFrequency)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -562,7 +562,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         XCTAssertEqual(.MERGE, sub.mode)
         XCTAssertEqual(nil, sub.requestedBufferSize)
         XCTAssertEqual(nil, sub.requestedMaxFrequency)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -637,7 +637,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         XCTAssertEqual(.MERGE, sub.mode)
         XCTAssertEqual(nil, sub.requestedBufferSize)
         XCTAssertEqual(nil, sub.requestedMaxFrequency)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -718,7 +718,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         XCTAssertEqual(.MERGE, sub.mode)
         XCTAssertEqual(nil, sub.requestedBufferSize)
         XCTAssertEqual(nil, sub.requestedMaxFrequency)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -790,7 +790,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         XCTAssertEqual(.MERGE, sub.mode)
         XCTAssertEqual(nil, sub.requestedBufferSize)
         XCTAssertEqual(nil, sub.requestedMaxFrequency)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -851,7 +851,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -902,7 +902,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -955,7 +955,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -1006,7 +1006,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -1059,7 +1059,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -1106,7 +1106,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -1157,7 +1157,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onError()
@@ -1219,7 +1219,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onError()
@@ -1283,7 +1283,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         client.unsubscribeMPN(sub)
@@ -1352,7 +1352,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         client.unsubscribeMPN(sub)
@@ -1420,7 +1420,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("fmt", sub.notificationFormat)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.notificationFormat = "new fmt"
         
@@ -1459,7 +1459,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("fmt", sub.notificationFormat)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.notificationFormat = "new fmt"
         ws.onText("REQOK,5")
@@ -1500,7 +1500,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("fmt", sub.notificationFormat)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.notificationFormat = "new fmt"
         ws.onText("REQERR,5,-5,error")
@@ -1542,7 +1542,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("fmt", sub.notificationFormat)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.notificationFormat = "fmt2"
         sub.notificationFormat = "fmt3"
@@ -1588,7 +1588,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("fmt", sub.notificationFormat)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.notificationFormat = "fmt2"
         sub.notificationFormat = "fmt3"
@@ -1635,7 +1635,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("fmt", sub.notificationFormat)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.notificationFormat = "new fmt"
         ws.onError()
@@ -1678,7 +1678,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.triggerExpression = "trg"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("trg", sub.triggerExpression)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.triggerExpression = "new trg"
         
@@ -1718,7 +1718,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.triggerExpression = "trg"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("trg", sub.triggerExpression)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.triggerExpression = nil
         
@@ -1758,7 +1758,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.triggerExpression = "trg"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("trg", sub.triggerExpression)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.triggerExpression = "new trg"
         ws.onText("REQOK,5")
@@ -1800,7 +1800,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.triggerExpression = "trg"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("trg", sub.triggerExpression)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.triggerExpression = "new trg"
         ws.onText("REQERR,5,-5,error")
@@ -1843,7 +1843,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.triggerExpression = "trg"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("trg", sub.triggerExpression)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.triggerExpression = "trg2"
         sub.triggerExpression = "trg3"
@@ -1890,7 +1890,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.triggerExpression = "trg"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("trg", sub.triggerExpression)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.triggerExpression = "trg2"
         sub.triggerExpression = "trg3"
@@ -1938,7 +1938,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         sub.triggerExpression = "trg"
         sub.addDelegate(mpnSubDelegate)
         XCTAssertEqual("trg", sub.triggerExpression)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         sub.triggerExpression = "new trg"
         ws.onError()
@@ -1970,7 +1970,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         }
     }
     
-    func testSubscribe_NoCoalesce() {
+    func testSubscribe_DistinctSubscriptions() {
         client = newClient("http://server")
         client.addDelegate(delegate)
         client.connect()
@@ -1980,12 +1980,12 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
-        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
+        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i2", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub4")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -1994,7 +1994,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         ws.onText("U,5,1,ACTIVE|100|fmt1|#|i1|f1|#|MERGE|#|#")
         ws.onText("U,2,1,SUB-sub4|ADD")
         ws.onText("SUBOK,6,1,10")
-        ws.onText("U,6,1,ACTIVE|100|fmt2|#|i1|f1|#|MERGE|#|#")
+        ws.onText("U,6,1,ACTIVE|100|fmt2|#|i2|f1|#|MERGE|#|#")
         
         asyncAssert(after: 0.5) {
             XCTAssertEqual("fmt1", sub1.actualNotificationFormat)
@@ -2004,7 +2004,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub4
                 SUBCMD,2,1,2,1,2
@@ -2017,7 +2017,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=7&LS_op=add&LS_subId=6&LS_mode=MERGE&LS_item=SUB-sub4&LS_field=status&status_timestamp&notification_format&trigger&group&schema&adapter&mode&requested_buffer_size&requested_max_frequency&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered&LS_ack=false
                 SUBOK,6,1,10
-                U,6,1,ACTIVE|100|fmt2|#|i1|f1|#|MERGE|#|#
+                U,6,1,ACTIVE|100|fmt2|#|i2|f1|#|MERGE|#|#
                 """, self.io.trace)
             XCTAssertEqual("""
                 mpn.onStatusChange ACTIVE 0
@@ -2052,12 +2052,12 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
         let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: true)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -2073,7 +2073,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt&PN_coalescing=true
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub3
                 SUBCMD,2,1,2,1,2
@@ -2116,12 +2116,12 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
         let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: true)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -2137,7 +2137,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt&PN_coalescing=true
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub3
                 SUBCMD,2,1,2,1,2
@@ -2181,12 +2181,12 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
-        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
+        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i2", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub4")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -2195,7 +2195,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         ws.onText("SUBOK,5,1,10")
         ws.onText("SUBOK,6,1,10")
         ws.onText("U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#")
-        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#")
+        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#")
         
         async(after: 0.5) {
             self.client.unsubscribeMultipleMPN(.ALL)
@@ -2208,7 +2208,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub4
                 SUBCMD,2,1,2,1,2
@@ -2221,7 +2221,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 SUBOK,5,1,10
                 SUBOK,6,1,10
                 U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#
-                U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#
+                U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#
                 control\r
                 LS_reqId=8&LS_op=deactivate&PN_deviceId=devid
                 REQOK,8
@@ -2261,12 +2261,12 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
-        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
+        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i2", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub4")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -2275,7 +2275,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         ws.onText("SUBOK,5,1,10")
         ws.onText("SUBOK,6,1,10")
         ws.onText("U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#")
-        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#")
+        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#")
         
         async(after: 0.5) {
             self.client.unsubscribeMultipleMPN(nil)
@@ -2288,7 +2288,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub4
                 SUBCMD,2,1,2,1,2
@@ -2301,7 +2301,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 SUBOK,5,1,10
                 SUBOK,6,1,10
                 U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#
-                U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#
+                U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#
                 control\r
                 LS_reqId=8&LS_op=deactivate&PN_deviceId=devid
                 REQOK,8
@@ -2341,12 +2341,12 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
-        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
+        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i2", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub4")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -2355,7 +2355,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         ws.onText("SUBOK,5,1,10")
         ws.onText("SUBOK,6,1,10")
         ws.onText("U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#")
-        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#")
+        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#")
         
         async(after: 0.5) {
             self.client.unsubscribeMultipleMPN(.SUBSCRIBED)
@@ -2368,7 +2368,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub4
                 SUBCMD,2,1,2,1,2
@@ -2381,7 +2381,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 SUBOK,5,1,10
                 SUBOK,6,1,10
                 U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#
-                U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#
+                U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#
                 control\r
                 LS_reqId=8&LS_op=deactivate&PN_deviceId=devid&PN_subscriptionStatus=ACTIVE
                 REQOK,8
@@ -2421,12 +2421,12 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
-        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
+        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i2", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub4")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -2435,7 +2435,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         ws.onText("SUBOK,5,1,10")
         ws.onText("SUBOK,6,1,10")
         ws.onText("U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#")
-        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#")
+        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#")
         
         async(after: 0.5) {
             self.client.unsubscribeMultipleMPN(.TRIGGERED)
@@ -2448,7 +2448,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub4
                 SUBCMD,2,1,2,1,2
@@ -2461,7 +2461,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 SUBOK,5,1,10
                 SUBOK,6,1,10
                 U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#
-                U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#
+                U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#
                 control\r
                 LS_reqId=8&LS_op=deactivate&PN_deviceId=devid&PN_subscriptionStatus=TRIGGERED
                 REQOK,8
@@ -2501,12 +2501,12 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
-        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
+        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i2", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub4")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -2515,7 +2515,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         ws.onText("SUBOK,5,1,10")
         ws.onText("SUBOK,6,1,10")
         ws.onText("U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#")
-        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#")
+        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#")
         
         async(after: 0.5) {
             self.client.unsubscribeMultipleMPN(.ALL)
@@ -2528,7 +2528,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub4
                 SUBCMD,2,1,2,1,2
@@ -2541,7 +2541,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 SUBOK,5,1,10
                 SUBOK,6,1,10
                 U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#
-                U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#
+                U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#
                 control\r
                 LS_reqId=8&LS_op=deactivate&PN_deviceId=devid
                 REQERR,8,-5,error
@@ -2581,12 +2581,12 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
-        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
+        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i2", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub4")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -2595,7 +2595,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         ws.onText("SUBOK,5,1,10")
         ws.onText("SUBOK,6,1,10")
         ws.onText("U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#")
-        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#")
+        ws.onText("U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#")
         
         async(after: 0.5) {
             self.client.unsubscribeMultipleMPN(.SUBSCRIBED)
@@ -2610,7 +2610,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub4
                 SUBCMD,2,1,2,1,2
@@ -2623,7 +2623,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 SUBOK,5,1,10
                 SUBOK,6,1,10
                 U,5,1,ACTIVE|100|fmt|#|i1|f1|#|MERGE|#|#
-                U,6,1,TRIGGERED|100|fmt|#|i1|f1|#|MERGE|#|#
+                U,6,1,TRIGGERED|100|fmt|#|i2|f1|#|MERGE|#|#
                 control\r
                 LS_reqId=8&LS_op=deactivate&PN_deviceId=devid&PN_subscriptionStatus=ACTIVE
                 REQOK,8
@@ -3135,7 +3135,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub.notificationFormat = "fmt"
         sub.addDelegate(mpnSubDelegate)
-        client.subscribeMPN(sub, coalescing: false)
+        client.subscribeMPN(sub)
         ws.onText("MPNOK,3,sub3")
         ws.onText("SUBCMD,2,1,2,1,2")
         ws.onText("U,2,1,SUB-sub3|ADD")
@@ -3234,12 +3234,12 @@ final class MpnSubscriptionTests: BaseTestCase {
         let sub1 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
         sub1.notificationFormat = "fmt"
         sub1.addDelegate(mpnSubDelegate1)
-        client.subscribeMPN(sub1, coalescing: false)
+        client.subscribeMPN(sub1)
         let mpnSubDelegate2 = TestMpnSubDelegate()
-        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i1", fields: ["f1"])
+        let sub2 = MPNSubscription(subscriptionMode: .MERGE, item: "i2", fields: ["f1"])
         sub2.notificationFormat = "fmt"
         sub2.addDelegate(mpnSubDelegate2)
-        client.subscribeMPN(sub2, coalescing: false)
+        client.subscribeMPN(sub2)
         ws.onText("MPNOK,3,sub3")
         ws.onText("MPNOK,4,sub4")
         ws.onText("SUBCMD,2,1,2,1,2")
@@ -3248,7 +3248,7 @@ final class MpnSubscriptionTests: BaseTestCase {
         ws.onText("U,5,1,ACTIVE|100|fmt1|#|i1|f1|#|MERGE|#|#")
         ws.onText("U,2,1,SUB-sub4|ADD")
         ws.onText("SUBOK,6,1,10")
-        ws.onText("U,6,1,TRIGGERED|100|fmt2|#|i1|f1|#|MERGE|#|#")
+        ws.onText("U,6,1,TRIGGERED|100|fmt2|#|i2|f1|#|MERGE|#|#")
         
         asyncAssert(after: 0.5) {
             XCTAssertEqual(2, self.client.MPNSubscriptions.count)
@@ -3289,7 +3289,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=4&LS_op=activate&LS_subId=3&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 control\r
-                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i1&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
+                LS_reqId=5&LS_op=activate&LS_subId=4&LS_mode=MERGE&LS_item=i2&LS_field=f1&PN_deviceId=devid&PN_notificationFormat=fmt
                 MPNOK,3,sub3
                 MPNOK,4,sub4
                 SUBCMD,2,1,2,1,2
@@ -3302,7 +3302,7 @@ final class MpnSubscriptionTests: BaseTestCase {
                 control\r
                 LS_reqId=7&LS_op=add&LS_subId=6&LS_mode=MERGE&LS_item=SUB-sub4&LS_field=status&status_timestamp&notification_format&trigger&group&schema&adapter&mode&requested_buffer_size&requested_max_frequency&LS_data_adapter=adapter&LS_snapshot=true&LS_requested_max_frequency=unfiltered&LS_ack=false
                 SUBOK,6,1,10
-                U,6,1,TRIGGERED|100|fmt2|#|i1|f1|#|MERGE|#|#
+                U,6,1,TRIGGERED|100|fmt2|#|i2|f1|#|MERGE|#|#
                 """, self.io.trace)
             XCTAssertEqual("""
                 mpn.onStatusChange ACTIVE 0
@@ -3365,12 +3365,12 @@ final class MpnSubscriptionTests: BaseTestCase {
             XCTAssertTrue(self.io.trace.contains("LS_op=pn_reconf&LS_mode=MERGE&\(encodedLists)&LS_data_adapter=adt"))
 
             copy.notificationFormat = "copy format"
-            self.client.subscribeMPN(copy, coalescing: true)
+            self.client.subscribeMPN(copy)
             XCTAssertTrue(self.io.trace.components(separatedBy: "\n").contains {
                 $0.contains("LS_op=activate") &&
                 $0.contains("\(encodedLists)&LS_data_adapter=adt") &&
                 $0.contains("PN_notificationFormat=copy%20format") &&
-                $0.contains("PN_coalescing=true")
+                !$0.contains("PN_coalescing=")
             })
         }
     }
