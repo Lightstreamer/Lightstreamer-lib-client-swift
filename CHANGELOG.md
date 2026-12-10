@@ -412,6 +412,10 @@ A noticeable consequence of the change is that, when a Load Balancer is in place
 
 As a consequence of the new Stream-Sense algorithm, the "earlyWSOpenEnabled" property of the ConnectionOptions class has been removed.
 
+Changed the policy for destroy requests: the client sends them over WebSocket only, not over HTTP.
+
+Improved bandwidth usage by sending the parameter `LS_send_sync=false` when the property `ConnectionOptions.slowingEnabled` is set to false.
+
 ### Other API changes
 
 The behavior of the property setters MPNSubscription.triggerExpression and MPNSubscription.notificationFormat has been partially changed. When they are called while an MPNSubscription is "active", a request is sent to the Server in order to change the corresponding parameter. If the request has success, the method `MPNSubscriptionDelegate.mpnSubscription(_:didChangeProperty:)` will eventually be called. In case of error, the new method `MPNSubscriptionDelegate.mpnSubscription(_:didFailModificationWithErrorCode:message:property:)` will be called instead.
