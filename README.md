@@ -176,9 +176,9 @@ sub.triggerExpression = "Double.parseDouble($[2])>45.0"
 client.subscribeMPN(sub)
 ```
 
-The notification format lets you specify how to format the notification message. It can contain a special syntax that lets you compose the message with the content of the subscription updates (see §5.4.1 of the [General Concepts guide](https://lightstreamer.com/distros/ls-server/7.4.5/docs/General%20Concepts.pdf) ).
+The notification format lets you specify how to format the notification message. It can contain a special syntax that lets you compose the message with the content of the subscription updates (see §5.4.1 of the [General Concepts guide](https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/docs/General%20Concepts.pdf) ).
 
-The optional  trigger expression  lets you specify  when to send  the notification message: it is a boolean expression, in Java language, that when evaluates to true triggers the sending of the notification (see §5.4.2 of the [General Concepts guide](https://lightstreamer.com/distros/ls-server/7.4.5/docs/General%20Concepts.pdf)). If not specified, a notification is sent each time the Data Adapter produces an update.
+The optional  trigger expression  lets you specify  when to send  the notification message: it is a boolean expression, in Java language, that when evaluates to true triggers the sending of the notification (see §5.4.2 of the [General Concepts guide](https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/docs/General%20Concepts.pdf)). If not specified, a notification is sent each time the Data Adapter produces an update.
 
 ## Logging
 
@@ -198,7 +198,7 @@ Compatible with Lightstreamer Server since version 8.0.0-alpha1.
 
 - [API Reference](https://lightstreamer.com/api/ls-swift-client/7.0.0-alpha.1/index.html)
 
-- [Lightstreamer General Concepts](https://lightstreamer.com/distros/ls-server/7.4.5/docs/General%20Concepts.pdf)
+- [Lightstreamer General Concepts](https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/docs/General%20Concepts.pdf)
 
 ## Support
 
