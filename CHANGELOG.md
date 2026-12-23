@@ -1,6 +1,6 @@
 # SDK for Swift Clients CHANGELOG
 
-## 7.0.0-alpha.1 (unreleased)
+## 7.0.0-alpha.1
 *Compatible with Lightstreamer Server since 8.0.0-alpha1.*<br>
 *Compatible with iOS 13+.*<br>
 *Compatible with macOS 10.15+.*<br>
@@ -8,7 +8,7 @@
 *Compatible with tvOS 13+.*<br>
 *Not compatible with code developed for the previous version.*<br>
 *Requires a Metadata Adapter based on the v9+ Java In-Process Adapter SDK. A pre-v9 Metadata Adapter requires `support_LiteralBased_subscriptions` to be enabled for that adapter (see compatibility notes below).*<br>
-*Released on ...*
+*Released on 23 Dec 2026.*
 
 **Changed (breaking):** Removed Item Group and Field Schema support, including the `itemGroup` and `fieldSchema` properties from `Subscription` and `MPNSubscription`, and the `commandSecondLevelFieldSchema` property from `Subscription`. Migrate to explicit lists through the initializers or the `items`, `fields`, and `commandSecondLevelFields` properties. Item and field lists must be configured before subscribing or activating MPN subscriptions; constructing an initially unconfigured subscription remains supported.
 
