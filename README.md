@@ -131,7 +131,7 @@ Mobile Push Notifications (MPN) are based on [Apple Push Notification Service te
 
 Before you can use MPN services, you need to
 - register your app with APNs (read carefully the documentation about [Setting Up a Remote Notification Server](https://developer.apple.com/documentation/usernotifications/setting_up_a_remote_notification_server));
-- configure the Lightstreamer MPN module (read carefully the section *5 Mobile and Web Push Notifications* in the [General Concepts guide](https://lightstreamer.com/docs/ls-server/7.4.0/General%20Concepts.pdf)).
+- configure the Lightstreamer MPN module (read carefully the section *5 Mobile and Web Push Notifications* in the [General Concepts guide](https://lightstreamer.com/distros/ls-server/8.0.0-alpha1/docs/General%20Concepts.pdf)).
 
 After you have an APNs account, you can create a [MPN device](https://lightstreamer.com/api/ls-swift-client/7.0.0-alpha.1/Classes/MPNDevice.html), which represents a specific app running on a specific mobile device.
 
@@ -190,7 +190,7 @@ LightstreamerClient.setLoggerProvider(loggerProvider)
 ```
 ## Compatibility
 
-Compatible with Lightstreamer Server since version 7.4.0.
+Compatible with Lightstreamer Server since version 8.0.0-alpha1.
 
 ## Documentation
 
